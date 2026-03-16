@@ -5,9 +5,9 @@ import (
 	"sync"
 	"time"
 
-	"kittybutt/agent"
-	"kittybutt/bus"
-	"kittybutt/telegram"
+	"github.com/sathyabhat/murdermittens/agent"
+	"github.com/sathyabhat/murdermittens/bus"
+	"github.com/sathyabhat/murdermittens/telegram"
 )
 
 type TelegramHandler interface {

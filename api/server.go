@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"sync"
 
-	"kittybutt/agent"
+	"github.com/sathyabhat/murdermittens/agent"
 )
 
 type Server struct {

@@ -29,10 +29,27 @@ type Update struct {
 }
 
 type Message struct {
-	MessageID int64  `json:"message_id"`
-	Chat      Chat   `json:"chat"`
-	Text      string `json:"text"`
-	From      *User  `json:"from"`
+	MessageID         int64              `json:"message_id"`
+	Chat              Chat               `json:"chat"`
+	Text              string             `json:"text"`
+	From              *User              `json:"from"`
+	MessageThreadID   int64              `json:"message_thread_id,omitempty"`
+	ForumTopicCreated *ForumTopicCreated `json:"forum_topic_created,omitempty"`
+	ReplyToMessage    *ReplyToMessage    `json:"reply_to_message,omitempty"`
+}
+
+type ReplyToMessage struct {
+	MessageID         int64              `json:"message_id"`
+	Chat              Chat               `json:"chat"`
+	Date              int                `json:"date"`
+	MessageThreadID   int64              `json:"message_thread_id"`
+	ForumTopicCreated *ForumTopicCreated `json:"forum_topic_created,omitempty"`
+	IsTopicMessage    bool               `json:"is_topic_message"`
+}
+
+type ForumTopicCreated struct {
+	Name      string `json:"name"`
+	IconColor int    `json:"icon_color"`
 }
 
 type Chat struct {
@@ -158,6 +175,51 @@ func (c *Client) GetMe() (string, error) {
 	}
 
 	return result.Result.Username, nil
+}
+
+func (c *Client) GetForumTopic(chatID int64, messageThreadID int64) (string, error) {
+	url := c.baseURL + "/getForumTopic"
+
+	req := struct {
+		ChatID          int64 `json:"chat_id"`
+		MessageThreadID int64 `json:"message_thread_id"`
+	}{
+		ChatID:          chatID,
+		MessageThreadID: messageThreadID,
+	}
+
+	body, err := json.Marshal(req)
+	if err != nil {
+		return "", err
+	}
+
+	resp, err := c.client.Post(url, "application/json", bytes.NewReader(body))
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	respBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
+
+	var result struct {
+		OK     bool `json:"ok"`
+		Result struct {
+			Name string `json:"name"`
+		} `json:"result"`
+	}
+
+	if err := json.Unmarshal(respBody, &result); err != nil {
+		return "", err
+	}
+
+	if !result.OK {
+		return "", fmt.Errorf("telegram API error: %s", respBody)
+	}
+
+	return result.Result.Name, nil
 }
 
 func init() {

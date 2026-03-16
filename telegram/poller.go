@@ -6,11 +6,11 @@ import (
 	"sync"
 	"time"
 
-	"kittybutt/bus"
+	"github.com/sathyabhat/murdermittens/bus"
 )
 
 type Poller struct {
-	client       *Client
+	client       ClientInterface
 	botUsername  string
 	chatID       int64
 	bus          *bus.MessageBus
@@ -21,15 +21,21 @@ type Poller struct {
 	lastPoll     time.Time
 }
 
+type ClientInterface interface {
+	GetUpdates(offset int64) ([]Update, error)
+}
+
 type TelegramMessage struct {
 	MessageID int64
 	ChatID    int64
 	Text      string
 	UserID    int64
 	Username  string
+	TopicID   int64
+	TopicName string
 }
 
-func NewPoller(client *Client, botUsername string, chatID int64, bus *bus.MessageBus) *Poller {
+func NewPoller(client ClientInterface, botUsername string, chatID int64, bus *bus.MessageBus) *Poller {
 	return &Poller{
 		client:       client,
 		botUsername:  botUsername,
@@ -108,11 +114,18 @@ func (p *Poller) poll() {
 			Text:      p.stripMention(update.Message.Text),
 			UserID:    0,
 			Username:  "",
+			TopicID:   update.Message.MessageThreadID,
 		}
 
 		if update.Message.From != nil {
 			msg.UserID = update.Message.From.ID
 			msg.Username = update.Message.From.Username
+		}
+
+		if update.Message.ForumTopicCreated != nil {
+			msg.TopicName = update.Message.ForumTopicCreated.Name
+		} else if update.Message.ReplyToMessage != nil && update.Message.ReplyToMessage.ForumTopicCreated != nil {
+			msg.TopicName = update.Message.ReplyToMessage.ForumTopicCreated.Name
 		}
 
 		log.Printf("Publishing message to bus: %+v", msg)

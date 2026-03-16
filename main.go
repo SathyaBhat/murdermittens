@@ -8,12 +8,12 @@ import (
 	"syscall"
 	"time"
 
-	"kittybutt/agent"
-	"kittybutt/api"
-	"kittybutt/bus"
-	"kittybutt/config"
-	pluginsEcho "kittybutt/plugins/echo"
-	"kittybutt/telegram"
+	"github.com/sathyabhat/murdermittens/agent"
+	"github.com/sathyabhat/murdermittens/api"
+	"github.com/sathyabhat/murdermittens/bus"
+	"github.com/sathyabhat/murdermittens/config"
+	pluginsEcho "github.com/sathyabhat/murdermittens/plugins/echo"
+	"github.com/sathyabhat/murdermittens/telegram"
 )
 
 func main() {
@@ -56,7 +56,7 @@ func main() {
 		}
 	}()
 
-	log.Println("KittisMeowBot started")
+	log.Println("Murdermittens started")
 
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
