@@ -1,7 +1,7 @@
 # MurdermittensBot - General Purpose Agent
 
 ## Architecture
-- Main loop polls Telegram for mentions of @Murdermittens in supergroup
+- Main loop polls Telegram for mentions of @KittisMeowBot in supergroup
 - Routes messages to sub-agents via in-memory message bus
 - Sub-agents are plugins in `plugins/` directory (compile-time registration)
 - Health check API on `GET /health`
@@ -25,5 +25,5 @@ murdermittens/
 - `POLL_INTERVAL` - Poll frequency (default: 1s)
 
 ## Behavior
-- Trigger: User mentions @Murdermittens in supergroup
+- Trigger: User mentions @KittisMeowBot in supergroup
 - Echo agent replies to the message in same group
